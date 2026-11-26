@@ -767,8 +767,8 @@
 //
 //          calc(byte a) // 不修改 a
 //          calc(*byte a) // 修改 a，是指针不是数组，不能使用数组下标访问
-//          calc(:byte a, reg n) // 数组，但是数组大小需要额外的参数指定
-//          calc(*:byte a, reg n) // 数组，可修改
+//          calc(@byte a, reg n) // 数组，但是数组大小需要额外的参数指定
+//          calc(*@byte a, reg n) // 数组，可修改
 //          calc([]byte a) // 数组切片 a.data a.size a[0]
 //          calc(*[]byte a) // 数组切片，可修改
 //          calc([8]byte a) // 常量大小的固定数组 a[0] a[1]
@@ -783,7 +783,7 @@
 //          calc(<>int a) 双链表
 //          calc(>=int a) 三链表
 //          calc(>>int a) 队列
-//          calc(/|int a) 栈 a.top a.pop a.push(1)
+//          calc(|>int a) 栈 a.top a.pop a.push(1)
 //          calc([:]int) // 集合 {1, 2, 3}
 //          calc([string:]int a) // 映射 {"a":1, "b":2} a."a" a["a"] a[s]
 //          calc(|flat_map|[string:]int a)
@@ -2681,7 +2681,7 @@ struct writer {
 
 interface writer {
     (*writer self, []byte data, &reg) write
-    (*writer self, *iodata data, *iovec pend) writev
+    (*writer self, *iodata data, @iovec pend) writev
 }
 
 struct writer [pack byte] {
@@ -4908,7 +4908,10 @@ print(typestring, "\n")
 //
 //  10. 协程的实现
 //
-// 一个函数一旦调用一个函数指针，整个函数栈大小就不再编译时确定。
+// 一个函数一旦调用一个函数指针，整个函数栈大小就不再编译时确定，可规定指针函数最多使用1KB大小的栈。
+// 一旦存在递归调用，整个函数栈大小就不再编译时确定，因为编译时无法得知递归深度，而且一个函数内部是
+// 否存在递归也很难判断。因为当前函数中的函数可能调用上层函数，由上层函数触发递归调用链。
+// 不管怎么样，叶子函数的调用栈大小是确定的，仅调用叶函数的函数栈大小也是确定的。
 //
 // 对于 64 位系统，进程虚拟空间足够大，每个协程可以映射一个足够大的内存来使用，并且按
 // 需对内存进行实际提交。因为用户空间有 128T 可用，而每 1T 虚拟空间可以给100万个协程
