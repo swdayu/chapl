@@ -2428,6 +2428,11 @@ def calc = (int a, b, &int) pragma(fastcall align 32) { // 定义一个函数指
     return a + b
 }
 
+def calc(int a, int b) int
+{
+    return a + b
+}
+
 def transfer(this) { // 定义接口
     (this, int a, b, &int) calc
 }
@@ -2662,28 +2667,65 @@ def oper int && r08 lpri r08 rpri { ADD = '+' {3, 2}, SUB = '-' {3, 2} }
 def result byte { OK [string], ERROR [reg] }
 def token byte { ATOM {byte id}, OPER {byte id}, TEST [int int], EXPR {int oper *expr lhs *expr rhs}, EOF}
 
-$[unstable] { *byte data reg size }
-$[fastcall align line] (int a, int b, *int [out must] result, &int, error_failure, error_overflow) { ... }
-$[strict] int { red, green = 1, blue }
-$[strict] int { OK = 0 [string], ERROR = 1 [reg] }
-$(anytype T, reg SIZE) [packed] { [SIZE]T data reg size }
-$[packed] [byte int byte float]
-$[packed] { int a int b int c float [align 16] d }
-$(anytype T, reg SIZE) [packed] { int a int b int c float d }
+// 字面量匿名类型
+struct "unstable" { *byte data reg size }
+struct "packed" { int a int [align 16] b float c float d }
+struct (anytype T, reg SIZE) "packed" { [SIZE]T data reg size }
+struct (int) "restrict" { red, green = 1, blue }
+struct (int {byte lpri byte rpri}) { add = '+' {3, 2}, sub = '-' {3, 2} }
+int
+*int
+@int
+[]int
+[8]int
+[int] // 单元素元组默认与其元素类型等价
+[int, $] // 但是这种写法与原类型不等价
+[int [align 16]] // 错误，元组不能定制对齐，必须使用结构体定义
+[int, float, point]
+[int, (int a, int b) int, float]
+point.struct
+point
+*point
+@point
+[]point
+[(int a) int]
+[(int a, int b, *int [out] c)]
+[(int a, int b) int int !error_failure !error_overflow]
+[(int a, int b) int]
+[(int a, int b) int int]
+[(int a, int b) int [(int a, int b)] float]
+[(int a, int b) int [(int a, int b) int] float]
+[(int a, int b) [(int a) int]]
+[(int a, int b) [(int a) "fastcall"]]
+*int a // 类型转换
+*int *byte a
+*int *byte a.buffer
+*int (*byte a).buffer // 不是单参数函数，因为函数了些必须包含在中括号内
+*int (*byte a.buffer + size) // 包含操作符的一定时类型转换或表达式分组
 
-// 定义类型和别名
+// 定义命名类型
+type_name: "unstable" { *byte data reg size }
+type_name: { int a int b }
+type_name.struct: { int a int b } // 仅当定义同名接口时才需要添加 .struct
+type_name.interface: { [(*type_name, *byte data, reg bytes) reg] read }
+type_name: (anytype T, reg SIZE) { [SIZE]T data reg size }
+type_name: (int) { red, blue, green }
+type_name: int
+type_name: *int
+type_name: @int
+type_name: []int
+type_name: [8]int
+type_name: point
+type_name: *point
+type_name: [int, float, point]
+type_name: [int, (int a, int b) int, float]
+type_name: [(int a, int b) int]
+type_name: [(int a, int b) int int "fastcall"]
 
-writer.struct:
+point:
 {
-    reg capacity
-    reg offset
-    *byte buffer
-}
-
-writer.interface:
-{
-    (*writer self, []byte data, &reg) write
-    (*writer self, *iodata data, @iovec pend) writev
+    float x
+    float y
 }
 
 color: (int)
@@ -2691,25 +2733,80 @@ color: (int)
     RED, GREEN, BLUE
 }
 
-writer:
+// 定义常量，名称在类型之前定义类型，名称在类型之后定义常量或变量或值的类型转换
+
+const calc = [(int a, int b) int] { return a + b } // 错误，函数必须使用 fn 关键字定义
+const name = struct (int) "restrict" { RED, GREEN, BLUE } { .RED }
+const data = struct { int [align 16] a int b } { 1, 2 }
+const size = int_type 0
+const size = int_type.struct 0
+const size = color.struct { .RED }
+const size = int 1024
+const size = a + b * c
+const data = calc(1, 2)
+const [mem] name = 3.14 // 会保存仅内存中，运行时可寻址
+const [run] name = [int, int] {x, y} // 编译时未知，运行时初始化后不可变
+const [mut] name = 0 // 编译时变量，运行时常量
+
+const main = [(int argc, [][]byte argv) int "fastcall"] // 禁止
 {
-    *byte buffer
-    reg capacity
-    reg offset
+    return 0
 }
 
-writer: [packed]
+fn main(int argc, [][]byte argv) int "fastcall" // 函数定义（一种常量）的简化写法
 {
-    reg capacity
-    reg offset
-    *byte buffer
+    return 0
 }
 
-array: $(anytype T, reg SIZE)
+// 局部变量定义
+
+let value = struct "packed" { int a int b } { 1, 2 } // 局部变量
+let value = *int (*byte p + size) // 类型转换
+let value = int 1024
+let value = float 3.14
+let value = struct (int) { RED, GREEN, BLUE } { .RED }
+let value = struct { int a int b } { 1, 2 }
+let value = [(int a, int b) int] { return a + b }
+let value = [(int a, int b) int "fastcall"] { return a + b }
+let [align 16] size = int 1024, [align 32] data = int undefined
+let value = int undefined
+
+AccessMask: (r32) "bits"
 {
-    [SIZE]T data
-    reg size
+    file
+    {
+        file_read_data = 1,
+        file_write_data = 2,
+        file_append_data = 4,
+    },
+    dir
+    {
+        file_list_directory = 1,
+        file_add_file = 2,
+        file_add_subdirectory = 4,
+    },
+    standard
+    {
+        delete = 0x0001_0000,
+        read_control = 0x0002_0000,
+        write_dac = 0x0004_0000,
+        write_owner = 0x0008_0000,
+        synchronize = 0x0010_0000,
+    },
 }
+
+let masks = AccessMask(file) { .file_read_data | .file_write_data }
+let masks = AccessMask(file|standard) { .file_read_data | .read_control | .synchronize }
+
+// 全局变量定义
+
+static size = int 0
+static data = struct "packed" { int a int b } { 1, 2 }
+
+thread size = reg 1024
+thread data = struct "packed" { int a int b } { 1, 2 }
+
+// 导入和别名
 
 import <lang.code> // 导入标准头文件
 import "lang.code" // 相对于当前目录
@@ -2728,181 +2825,49 @@ using int_data lib.value // 引用外部变量不会定义一个本地变量名�
 using math std.math // 引用外部名字空间
 using name.* 3rd.lib.math.*
 
-%% writer // writer 必须是一个结构体名称，以单独成行的 %% 结束，不是遇到 %% 就结束
-
-from :: (*byte buffer, reg capacity, &writer.struct)
+writer.struct:
 {
-
-}
-
-from :: (*writer self, &*writer.interface) // 上一个 struct writer 的 interface
-{
-
-}
-
-write :: (*writer self, []byte data, &reg) // *writer 表示同时传递 struct 和 interface，*writer.struct 表示只传递 struct
-{
-
-}
-
-stride :: (*writer self, reg bytes, &reg)
-{
-
-}
-
-recede :: (*writer self, reg bytes, &reg)
-{
-
-}
-
-%%
-
-%% "" () // 块字符串，\` \`
-%%
-
-struct writer [pack byte] {
     reg capacity
     reg offset
     *byte buffer
 }
 
-struct writer != [pack byte] {
-    reg capacity
-    reg offset
-    *byte buffer
-}
-
-struct array $(anytype T, reg SIZE) {
-    [SIZE]T data
-    reg size
-}
-
-color: (int)
+writer.interface:
 {
-    RED, GREEN, BLUE
+    [(*writer, []byte data) reg] write
+    [(*writer, *iodata data, @iovec pend)] writev
 }
 
-color: [strict] (int: byte lpri byte rpri)
-{
-    add = '+' {3, 2},
-    sub = '-' {3, 2},
-}
+struct writer ``` // writer 必须是一个结构体名称，以单独成行的 ``` 结束，不是遇到 ``` 就结束
 
-AccessMask: [maskable bits] (r32)
-{
-    file {
-        file_read_data = 1,
-        file_write_data = 2,
-        file_append_data = 4,
-    },
-
-    dir {
-        file_list_directory = 1,
-        file_add_file = 2,
-        file_add_subdirectory = 4,
-    },
-
-    standard {
-        delete = 0x0001_0000,
-        read_control = 0x0002_0000,
-        write_dac = 0x0004_0000,
-        write_owner = 0x0008_0000,
-        synchronize = 0x0010_0000,
-    },
-}
-
-let masks = AccessMask(file) { .file_read_data | .file_write_data }
-let file_access_masks = AccessMask(file|standard) { .file_read_data | .read_control | .synchronize }
-
-type_name: { int a int b }
-type_name: (int) { RED, GREEN, BLUE }
-type_name: [int, float, point]
-int_type: int
-int_type: std.big_int
-int_type: *int // 错误，不能定义间接指针
-int_type: [int]
-int_type: [3]int
-func_ptr: (int a, int b, &int)
-
-type_name: "!" { int a int b }
-type_name: "!" (int) { RED, GREEN, BLUE }
-type_name: "!" [int, float, point]
-int_type: "!" int
-int_type: "!" std.big_int
-int_type: "!" *int // 错误，不能定义间接指针
-int_type: "!" [int]
-int_type: "!" [3]int
-func_ptr: "!" (int a, int b, &int)
-
-// 定义常量
-
-calc :: [fastcall] (int a, int b, &int) { return a + b } // 错误，函数必须使用 def 关键字定义
-color :: [strict] (int) { RED, GREEN, BLUE } { .RED }
-data :: { int [align 16] a int b } { 1, 2 }
-size :: int_type 0
-size :: int_type.struct 0
-size :: color.struct { .RED }
-size :: int 1024
-size :: a + b * c
-data :: calc(1, 2)
-name [mem] :: 3.14 // 会保存仅内存中，运行时可寻址
-name [run] :: [int, int] {x, y} // 编译时未知，运行时初始化后不可变
-name [mut] :: 0 // 编译时变量，运行时常量
-
-color :: [strict] (int) { RED, GREEN, BLUE } { .RED }
-data :: { int [align 16] a int b } {1, 2}
-
-main :: (int argc, [][]byte argv, &int)
+fn from(*byte buffer, reg capacity) writer.struct
 {
 
 }
 
-main :: (&int)
+fn from(*writer self) *writer.interface // 上一个 struct writer 的 interface
 {
-    return 0
+
 }
 
-main :: (void)
+fn write(*writer self, []byte data) reg // *writer 表示同时传递 struct 和 interface，*writer.struct 表示只传递 struct
 {
-    prina("hello world")
+
 }
 
-calc :: (int a, int b, &int)
+fn stride(*writer self, reg bytes) reg
 {
-    return a + b
+
 }
 
-// 类型转换
+fn recede(*writer self, reg bytes) reg
+{
 
-let a = int (?)
-let a = *int (?)
-let a = 0
-let a = int << 0
-let a = *int << (*byte << p + 2)
-let a = *& *int << data.ptr
-let a = (*header << file).num_fonts
-let a = *header << file -> num_fonts // 先类型转换，再引用成员
+}
 
-let a = int 0
-let a = *int (*byte p + 2)
-let a = *& *int data.ptr
-let a = *int *byte p.field
-let a = *byte (*header file|.num_fonts) // 阻隔，先类型转换再取成员
+```
 
-// 全局变量和线程变量
-
-static size = int 0
-thread size = reg 1024
-
-// 局部变量
-
-let color = (int) { RED, GREEN, BLUE } .RED
-let data = { int a int b } { 1, 2 }
-let calc = (int a, int b, &int) { return a + b }
-let size = int 1024
-let [align 16] size = int 1024, [align 32] data = int (?)
-let calc = [fastcall] (int a, int b, &int) { return a + b }
-
+// 类型变量定义
 def name (type) { ... } // 函数字面量
 def name this { ... } // 接口
 def name int && type name type name { ... } // 枚举
