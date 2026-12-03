@@ -60,12 +60,12 @@
 //  macro using const romem immut local named also
 //  async await del from global is lambda nonlocal
 //  pass raise try not endif zeroed allowed pragma
-//  primt priat prime
+//  primt priat prina
 //
 //  defer_if_error_return deallocate(ptr)
 //  file = open_file_read(name) or unreachable
 //
-// act all are ago alt any auf aut dup rep // duplicate repeat
+// act all are ago alt any auf aut dup rep the // duplicate repeat
 // can cat cor con cue des dhu din don dor dyn
 // fac far fat fen fer fin fit fou fro fry fur
 // gen gre lot off per pat pal phr par
@@ -79,7 +79,7 @@
 // al bl cl dl el fl gl hl il jl kl ol pl ql rl sl tl ul vl wl xl yl zl
 // ac bc cc dc ec fc gc hc ic jc kc oc pc qc rc sc tc uc vc wc xc yc zc
 // an ar as at au ax be bi bl by cc df dr dt du
-// em en el er es ex fe fr gh gl go gr he hi
+// em en el er es ex fe fn fr gh gl go gr he hi
 // id if im in is it io iv ja je ke kr la lf
 // ma me ml mr ms mu my na nb nl no nt nu ny
 // ob od of oh om on or os ot ou ow ox pa pb pe pf ph pi pl pm po pr ps pu py
@@ -388,7 +388,7 @@
 //          ---
 //
 //          def fd_handle {
-//              raw [1] nonblock [signed:] handle
+//              rax [1] nonblock [signed:] handle
 //          }
 //
 //          def fd_writer {
@@ -1063,7 +1063,7 @@
 //
 //  bool byte char string none null true false def error
 //  i08 i16 i32 i64 i128 i256 i512 int imt // 面向系统、机器、硬件编程，需要使用 raw.int 和 raw.reg
-//  r08 r16 r32 r64 r128 r256 r512 reg raw // 编写上层应用，一般只需要使用 int 和 reg，reg.ptr raw.ptr
+//  r08 r16 r32 r64 r128 r256 r512 reg rax // 编写上层应用，一般只需要使用 int 和 reg，reg.ptr raw.ptr
 //  f08 f16 f32 f64 f128 f256 f512 float double // f16.16
 //  m08 m16 m32 m64 m128 m256 m512 decimal
 //  c08 c16 c32 c64 c128 c256 c512 complex
@@ -1083,7 +1083,7 @@
 //  3.14fhh  3.14fh  3.14fl  3.14fll  3.14fx  3.14fy   3.14fz   3.14f
 //  3.14dhh  3.14dh  3.14dl  3.14dll  3.14dx  3.14dy   3.14dz   3.14d
 //
-//  8-bit   16-bit  32-bit  64-bit  reg     raw     128-bit 256-bit 512-bit
+//  8-bit   16-bit  32-bit  64-bit  reg     rax     128-bit 256-bit 512-bit
 //  32hh     32h     32d     32l   32 32i  32z  32L     32X     32Y     32Z
 //  32rhh    32rh    32rd    32rl    32r   32rz 32rL    32rX    32rY    32rZ
 //  32hhf    32hf    32df    32lf    32f   32zf 32Lf    32Xf    32Yf    32Zf
@@ -1096,11 +1096,11 @@
 //
 //  i16.le i32.le i64.le int.le imt.le
 //  i16.be i32.be i64.be int.be imt.be
-//  r16.le r32.le r64.le reg.le raw.le
-//  r16.be r32.be r64.be reg.be raw.be
+//  r16.le r32.le r64.le reg.le rax.le
+//  r16.be r32.be r64.be reg.be rax.be
 //
-//  i<1> i<2> i<4> i<8> i<x> i<y> i<z> int i<raw> // <> 中可以是单个数值或标识符
-//  r<1> r<2> r<4> r<8> r<x> r<y> r<z> reg r<raw>
+//  i<1> i<2> i<4> i<8> i<x> i<y> i<z> int i<rax> // <> 中可以是单个数值或标识符
+//  r<1> r<2> r<4> r<8> r<x> r<y> r<z> reg r<rax>
 //  f<1> f<2> f<4> f<8> f<x> f<y> f<z>
 //  d<1> d<2> d<4> d<8> d<x> d<y> d<z>
 //  c<1> c<2> c<4> c<8> c<x> c<y> c<z>
@@ -1569,27 +1569,25 @@ $(anytype T) { ((*T p, int size) int) read }
 //  2. 位域 type [bits] name [bits] name ...
 //  3. 成员别名 type (a | b | c | ...)
 //  4. 在大的成员类型内部定义小的联合类型 type name { | type name | type name type name ... | ... }
-def test { // 如何实现跨越对齐边界的位域？？？
-    int a int b int c int x int y int z
+dt test { // 如何实现跨越对齐边界的位域？？？
+    int a int b int c int x the y the z
     int [MASK_BITS] inplace [INT_BITS - MASK_BITS] size // 位域，位域总是无符号类型，即使使用 int 声明，它都是一个无符号类型
     int [1] inplace [signed 31] size // 位域，默认无符号值，有符号需要指定 signed 关键字, 默认不能跨越边界
     r16 [15] flags [>12<] stride [5] data // 必须显示指定跨越边界
-    int size | bytes | count | 长度 | 大小 // 成员别名，可以为不同语言提供不同名称
-    tie [data]
-    tie f64 d
-    tie int i | j | k
-        int m
-    tie f32 f
-        f32 g
-        f32 h | p | q
-    tie byte b
-        r32 u
-    tie char c
-    off
-    tie [.alignas value] // or alignas address
-    tie r32 size_32
-    tie r64 large_size
-    off
+    int size.bytes.count.长度.大小 // 成员别名，可以为不同语言提供不同名称
+    f64 {data} (
+        the d int x,
+        int i.j.k int m,
+        f32 f f32 g f32 h.p.q,
+        byte b r32 u,
+        char c
+    )
+    r32 [align value] (
+        the lower,
+        r64 large,
+    )
+    r32 [align value] (lower, r64 large)
+    int [union_attrs] {union_name} ([ival_attrs] ival, float [fval_attrs] fval)
 }
 
 // 大括号初始化列表，数组/元组/结构体/集合/映射都通过大括号进行初始化
@@ -2671,32 +2669,51 @@ def token byte { ATOM {byte id}, OPER {byte id}, TEST [int int], EXPR {int oper 
 struct "unstable" { *byte data reg size }
 struct "packed" { int a int [align 16] b float c float d }
 struct (anytype T, reg SIZE) "packed" { [SIZE]T data reg size }
-struct (int) "restrict" { red, green = 1, blue }
+struct (int) "restrict" { red = 0, green = 1, blue = 2 }
 struct (int {byte lpri byte rpri}) { add = '+' {3, 2}, sub = '-' {3, 2} }
 int
 *int
+&int
 @int
+->int
+=>int
+-<int
+>>int
+!>int
+[:]int
+[string:]int
+|flat_set|[:]int
+|flat_map|[string:]int
 []int
 [8]int
+[~]int // 数组的长度由另一个变量决定
+[#]int // reg size [~size]int data
+[#|8]int // reg size [8]int data
+[@]int // reg capacity reg size [~capacity]int data // 容量固定
+[$]int // reg capacity reg start reg size [~capacity]int data
 [int] // 单元素元组默认与其元素类型等价
-[int, $] // 但是这种写法与原类型不等价
+[int $] // 但是这种写法与原类型不等价
 [int [align 16]] // 错误，元组不能定制对齐，必须使用结构体定义
-[int, float, point]
-[int, (int a, int b) int, float]
+[int float point]
+[int [(int a, int b) int] float]
+array(int, 3)
 point.struct
 point
 *point
-@point
+&point
+*&point
 []point
 [(int a) int]
+[(int a) int float "fastcall"]
 [(int a, int b, *int [out] c)]
-[(int a, int b) int int !error_failure !error_overflow]
+[(int a, int b) int int !failure !overflow]
 [(int a, int b) int]
 [(int a, int b) int int]
 [(int a, int b) int [(int a, int b)] float]
 [(int a, int b) int [(int a, int b) int] float]
 [(int a, int b) [(int a) int]]
 [(int a, int b) [(int a) "fastcall"]]
+type [attrs] {name} (name type_list, type_list)
 *int a // 类型转换
 *int *byte a
 *int *byte a.buffer
@@ -2704,51 +2721,52 @@ point
 *int (*byte a.buffer + size) // 包含操作符的一定时类型转换或表达式分组
 
 // 定义命名类型
-type_name: "unstable" { *byte data reg size }
-type_name: { int a int b }
-type_name.struct: { int a int b } // 仅当定义同名接口时才需要添加 .struct
-type_name.interface: { [(*type_name, *byte data, reg bytes) reg] read }
-type_name: (anytype T, reg SIZE) { [SIZE]T data reg size }
-type_name: (int) { red, blue, green }
-type_name: int
-type_name: *int
-type_name: @int
-type_name: []int
-type_name: [8]int
-type_name: point
-type_name: *point
-type_name: [int, float, point]
-type_name: [int, (int a, int b) int, float]
-type_name: [(int a, int b) int]
-type_name: [(int a, int b) int int "fastcall"]
+dt type_name "unstable" { *byte data reg size }
+dt type_name { int a int b }
+dt type_name (anytype T, reg SIZE) { [SIZE]T data reg size }
+dt type_name (int) { red, blue, green }
+dt type_name int
+dt type_name *int
+dt type_name @int
+dt type_name []int
+dt type_name [8]int
+dt type_name point
+dt type_name *point
+dt type_name [int f32 point]
+dt type_name [int [(int a, int b) int] f32]
+dt type_name [(int a, int b) int]
+dt type_name [(int a, int b) int int "fastcall"]
 
-point:
+dt point
 {
-    float x
-    float y
+    f32 x
+    f32 y
 }
 
-color: (int)
+dt color (int)
 {
     RED, GREEN, BLUE
 }
 
 // 定义常量，名称在类型之前定义类型，名称在类型之后定义常量或变量或值的类型转换
 
-const calc = [(int a, int b) int] { return a + b } // 错误，函数必须使用 fn 关键字定义
-const name = struct (int) "restrict" { RED, GREEN, BLUE } { .RED }
-const data = struct { int [align 16] a int b } { 1, 2 }
-const size = int_type 0
-const size = int_type.struct 0
-const size = color.struct { .RED }
-const size = int 1024
-const size = a + b * c
-const data = calc(1, 2)
-const [mem] name = 3.14 // 会保存仅内存中，运行时可寻址
-const [run] name = [int, int] {x, y} // 编译时未知，运行时初始化后不可变
-const [mut] name = 0 // 编译时变量，运行时常量
+const calc [(int a, int b) int] { return a + b } // 错误，函数必须使用 fn 关键字定义
+const name struct (int) "restrict" { RED, GREEN, BLUE } { .RED }
+const data struct { int [align 16] a int b } { 1, 2 }
+const size int_type 0
+const size int_type.struct 0
+const size color.struct { .RED }
+const size int 1024
+const size (a + b * c)
+const data calc(1, 2)
+const [mem] name 3.14 // 会保存仅内存中，运行时可寻址
+const [run] name [int, int] {x, y} // 编译时未知，运行时初始化后不可变
+const [mut] name 0 // 编译时变量，运行时常量
 
-const main = [(int argc, [][]byte argv) int "fastcall"] // 禁止
+const int (size = 1024)
+const (size = 1024)
+
+const main [(int argc, [][]byte argv) int "fastcall"] // 禁止
 {
     return 0
 }
@@ -2760,18 +2778,23 @@ fn main(int argc, [][]byte argv) int "fastcall" // 函数定义（一种常量�
 
 // 局部变量定义
 
-let value = struct "packed" { int a int b } { 1, 2 } // 局部变量
-let value = *int (*byte p + size) // 类型转换
-let value = int 1024
-let value = float 3.14
-let value = struct (int) { RED, GREEN, BLUE } { .RED }
-let value = struct { int a int b } { 1, 2 }
-let value = [(int a, int b) int] { return a + b }
-let value = [(int a, int b) int "fastcall"] { return a + b }
-let [align 16] size = int 1024, [align 32] data = int undefined
-let value = int undefined
+var value struct "packed" { int a int b } { 1, 2 } // 局部变量
+var value *int (*byte p + size) // 类型转换
+var value int 1024
+var value float 3.14
+var value struct (int) { RED, GREEN, BLUE } { .RED }
+var value struct { int a int b } { 1, 2 }
+var value [(int a, int b) int] { return a + b }
+var value [(int a, int b) int "fastcall"] { return a + b }
+var [align 16] size int 1024, [align 32] data int undefined
+var value int undefined
+var value 0
 
-AccessMask: (r32) "bits"
+var(value = struct "packed" { int a int b } {1, 2},
+    value = int 1024,
+    value = 0)
+
+dt AccessMask (r32) "bits"
 {
     file
     {
@@ -2795,16 +2818,24 @@ AccessMask: (r32) "bits"
     },
 }
 
-let masks = AccessMask(file) { .file_read_data | .file_write_data }
-let masks = AccessMask(file|standard) { .file_read_data | .read_control | .synchronize }
+var masks AccessMask(file) { .file_read_data | .file_write_data }
+var masks AccessMask(file|standard) { .file_read_data | .read_control | .synchronize }
 
 // 全局变量定义
 
-static size = int 0
-static data = struct "packed" { int a int b } { 1, 2 }
+static size int 0
+static data struct "packed" { int a int b } { 1, 2 }
 
-thread size = reg 1024
-thread data = struct "packed" { int a int b } { 1, 2 }
+thread size reg 1024
+thread data struct "packed" { int a int b } { 1, 2 }
+
+static data 0
+static data int 0
+static data struct "packed" { int a int b } { 1, 2 }
+
+thread size 0
+thread size reg 1024
+thread data struct "packed" { int a int b } { 1, 2 }
 
 // 导入和别名
 
@@ -2816,8 +2847,8 @@ import path "../lang.code" // 相对于 path 目录
 import path "lang/math.code" // 相对于 path 目录
 
 using lib import path "lang/math.code"
-using lib import "lang.code" // 如果冲突可添加一个名称前缀
-using 3rd import "math.code"
+using lib import "lang.code" // 如果冲突可添加一个前缀名字空间 lib:name
+using 3rd import "math.code" // 3rd:math
 
 using int_type std.big_int // 引用外部类型不会定义一个本地类型名称，而 struct int_type == std.big_int 会定义一个本地类型名称
 using int_data std.math.pi // 引用外部常量不会定义一个本地常量名称
@@ -2825,20 +2856,20 @@ using int_data lib.value // 引用外部变量不会定义一个本地变量名�
 using math std.math // 引用外部名字空间
 using name.* 3rd.lib.math.*
 
-writer.struct:
+dt writer.struct
 {
     reg capacity
     reg offset
     *byte buffer
 }
 
-writer.interface:
+dt writer.interface
 {
     [(*writer, []byte data) reg] write
     [(*writer, *iodata data, @iovec pend)] writev
 }
 
-struct writer ``` // writer 必须是一个结构体名称，以单独成行的 ``` 结束，不是遇到 ``` 就结束
+[dt writer] ``` // writer 必须是一个结构体名称，以单独成行的 ``` 结束，不是遇到 ``` 就结束
 
 fn from(*byte buffer, reg capacity) writer.struct
 {
@@ -3367,7 +3398,7 @@ def token (r08 ++
     ATOM {byte id}
     OPER {byte id}
     TEST [int int]
-    EXPR {int op *expr lhs dup rhs}
+    EXPR {int op *expr lhs the rhs}
     EOF
 )
 
