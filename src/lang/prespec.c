@@ -2721,29 +2721,32 @@ type [attrs] {name} (name type_list, type_list)
 *int (*byte a.buffer + size) // 包含操作符的一定时类型转换或表达式分组
 
 // 定义命名类型
-dt type_name "unstable" { *byte data reg size }
-dt type_name { int a int b }
-dt type_name (anytype T, reg SIZE) { [SIZE]T data reg size }
-dt type_name (int) { red, blue, green }
-dt type_name int
-dt type_name *int
-dt type_name @int
-dt type_name []int
-dt type_name [8]int
-dt type_name point
-dt type_name *point
-dt type_name [int f32 point]
-dt type_name [int [(int a, int b) int] f32]
-dt type_name [(int a, int b) int]
-dt type_name [(int a, int b) int int "fastcall"]
+def type_name "unstable" { *byte data reg size }
+def type_name { int a int b }
+def type_name (anytype T, reg SIZE) { [SIZE]T data reg size }
+def type_name (int) { red, blue, green }
+def type_name int
+def type_name *int
+def type_name @int
+def type_name []int
+def type_name [8]int
+def type_name point
+def type_name *point
+def type_name [int f32 point]
+def type_name [int [(int a, int b) int] f32]
+def type_name [(int a, int b) int]
+def type_name [(int a, int b) int int "fastcall"]
 
-dt point
+def plarge_integer // 定义一个指针的新类型，可以放到该类型定义之前
+    *large_integer
+
+def point
 {
     f32 x
     f32 y
 }
 
-dt color (int)
+def color (int)
 {
     RED, GREEN, BLUE
 }
@@ -2763,8 +2766,11 @@ const [mem] name 3.14 // 会保存仅内存中，运行时可寻址
 const [run] name [int, int] {x, y} // 编译时未知，运行时初始化后不可变
 const [mut] name 0 // 编译时变量，运行时常量
 
-const int (size = 1024)
-const (size = 1024)
+let (int)
+{
+    PI = 16,
+    SIZE = 4096,
+}
 
 const main [(int argc, [][]byte argv) int "fastcall"] // 禁止
 {
@@ -2778,23 +2784,29 @@ fn main(int argc, [][]byte argv) int "fastcall" // 函数定义（一种常量�
 
 // 局部变量定义
 
-var value struct "packed" { int a int b } { 1, 2 } // 局部变量
-var value *int (*byte p + size) // 类型转换
-var value int 1024
-var value float 3.14
-var value struct (int) { RED, GREEN, BLUE } { .RED }
-var value struct { int a int b } { 1, 2 }
-var value [(int a, int b) int] { return a + b }
-var value [(int a, int b) int "fastcall"] { return a + b }
-var [align 16] size int 1024, [align 32] data int undefined
-var value int undefined
-var value 0
+value = local struct "packed" { int a int b } { 1, 2 } // 局部变量
+value = local *int (*byte p + size) // 类型转换
+value = local int 1024
+value = local float 3.14
+value = local struct (int) { RED, GREEN, BLUE } { .RED }
+value = local struct { int a int b } { 1, 2 }
+value = local [(int a, int b) int] { return a + b }
+value = local [(int a, int b) int "fastcall"] { return a + b }
+value [align 16] = local int 1024, [align 32] data int undefined
+value = local int undefined
+value = local 0
 
-var(value = struct "packed" { int a int b } {1, 2},
+let {
     value = int 1024,
-    value = 0)
+    value = float 3.14,
+}
 
-dt AccessMask (r32) "bits"
+let int {
+    value = 1024,
+    value = 4096,
+}
+
+def AccessMask (r32) "bits"
 {
     file
     {
@@ -2818,24 +2830,34 @@ dt AccessMask (r32) "bits"
     },
 }
 
-var masks AccessMask(file) { .file_read_data | .file_write_data }
-var masks AccessMask(file|standard) { .file_read_data | .read_control | .synchronize }
+masks = local AccessMask(file) { .file_read_data | .file_write_data }
+masks = local AccessMask(file|standard) { .file_read_data | .read_control | .synchronize }
 
 // 全局变量定义
 
-static size int 0
-static data struct "packed" { int a int b } { 1, 2 }
+size = static int 0
+data = static struct "packed" { int a int b } { 1, 2 }
 
-thread size reg 1024
-thread data struct "packed" { int a int b } { 1, 2 }
+size = thread reg 1024
+data = thread struct "packed" { int a int b } { 1, 2 }
 
-static data 0
-static data int 0
-static data struct "packed" { int a int b } { 1, 2 }
+data = static 0
+data = static int 0
+data = static struct "packed" { int a int b } { 1, 2 }
 
-thread size 0
-thread size reg 1024
-thread data struct "packed" { int a int b } { 1, 2 }
+size = thread 0
+size = thread reg 1024
+data = thread struct "packed" { int a int b } { 1, 2 }
+
+size = static int 1024
+size = global int 1024
+data = thread struct { int a int b } {1, 2}
+
+static int { size = 1024 }
+static { size = int 1024 }
+static { data = 1024, size = 4096, }
+static int { size = 0, data = 1024, }
+thread int { data = 0, size = 1024, }
 
 // 导入和别名
 
